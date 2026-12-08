@@ -6,37 +6,113 @@
 //
 
 import SwiftUI
+
 struct LessonView: View {
-    //defining all questions, answers, and correct answers
+
     let selectedPath: String
-    @Binding var lessonCompleted: Bool
+
+    @AppStorage("prooflineXP") private var xp = 0
+
+    @AppStorage("prooflineCompletedPaths") private var completedPaths = ""
+
     @State private var selectedAnswer: String? = nil
+
     @State private var answerChecked = false
-    // Choosing question based on choice
-    var question: String {
+
+    // Check whether the user has completed this path before
+    var pathAlreadyCompleted: Bool {
+        return completedPaths.split(separator: ",").map(String.init).contains(selectedPath)
+    }
+
+    // Lesson explanations
+    var explanation: String {
+
         if selectedPath == "Computer Science" {
-            return "What is an algorithm?"
+
+            return "An algorithm is a set of instructions used to solve a problem. Algorithms are important because they help computers perform tasks in a logical and organized way."
+
         } else if selectedPath == "Backend Engineering" {
-            return "What is an API used for?"
+
+            return "An API (Application Programming Interface) allows different software systems to communicate. For example, a mobile app can use an API to request information from a server."
+
         } else {
+
+            return "SQL is a language used to communicate with databases. The SELECT command allows you to retrieve specific information stored inside a database table."
+        }
+    }
+
+    // Example code
+    var codeExample: String {
+
+        if selectedPath == "Computer Science" {
+
+            return """
+            Step 1: Start
+            Step 2: Add two numbers
+            Step 3: Display the result
+            Step 4: End
+            """
+
+        } else if selectedPath == "Backend Engineering" {
+
+            return """
+            GET /users
+
+            Response:
+            [
+                "Alex",
+                "John",
+                "Sarah"
+            ]
+            """
+
+        } else {
+
+            return """
+            SELECT *
+            FROM Students;
+            """
+        }
+    }
+
+    // Lesson question
+    var question: String {
+
+        if selectedPath == "Computer Science" {
+
+            return "What is an algorithm?"
+
+        } else if selectedPath == "Backend Engineering" {
+
+            return "What is an API used for?"
+
+        } else {
+
             return "What does SELECT do in SQL?"
         }
     }
-    // Hard coding answer Choices (for now)
+
+    // Answer choices
     var answers: [String] {
+
         if selectedPath == "Computer Science" {
+
             return [
                 "A type of computer",
                 "A set of steps for solving a problem",
                 "A programming language"
             ]
+
         } else if selectedPath == "Backend Engineering" {
+
             return [
                 "To let software systems communicate",
                 "To design website layouts",
                 "To create computer hardware"
             ]
+
         } else {
+
             return [
                 "Retrieve data from a table",
                 "Delete an entire database",
@@ -45,52 +121,87 @@ struct LessonView: View {
         }
     }
 
-    // Correct Answer
-
+    // Correct answer
     var correctAnswer: String {
 
         if selectedPath == "Computer Science" {
+
             return "A set of steps for solving a problem"
 
         } else if selectedPath == "Backend Engineering" {
+
             return "To let software systems communicate"
 
         } else {
+
             return "Retrieve data from a table"
         }
     }
 
     var body: some View {
+
         ZStack {
+
             Color("WarmWhite")
                 .ignoresSafeArea()
+
             ScrollView {
+
                 VStack(alignment: .leading, spacing: 25) {
-                    // Lesson Information
+
+                    // Lesson heading
                     Text(selectedPath.uppercased())
                         .font(.caption.bold())
                         .tracking(2)
                         .foregroundStyle(.secondary)
-                    ProgressView(value: 0.5)
-                        .tint(Color("AccentColor"))
 
-                    // Question
+                    ProgressView(
+                        value: pathAlreadyCompleted ? 1 :
+                        (answerChecked ? 0.75 : 0.5)
+                    )
+                    .tint(Color("AccentColor"))
 
-                    Text("Test your knowledge.")
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(Color("InkBlack"))
+                    // Learning Material
+                    VStack(alignment: .leading, spacing: 15) {
 
-                    Text(question)
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(Color("InkBlack"))
+                        Text("LEARN")
+                            .font(.caption.bold())
+                            .tracking(2)
 
-                    Text("Select the correct answer.")
-                        .foregroundStyle(.secondary)
+                        Text(explanation)
+                            .font(.body)
 
-                    // Answer Choices
+                        Text("EXAMPLE")
+                            .font(.caption.bold())
+                            .tracking(2)
 
-                    VStack(spacing: 12) {
+                        Text(codeExample)
+                            .font(.system(.body, design: .monospaced))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding()
+                            .background(Color("WarmWhite"))
+                            .cornerRadius(10)
 
+                    }
+                    .foregroundStyle(Color("InkBlack"))
+                    .padding(20)
+                    .background(.white)
+                    .cornerRadius(12)
+
+                    // Quiz
+                    VStack(alignment: .leading, spacing: 15) {
+
+                        Text("TEST YOUR KNOWLEDGE")
+                            .font(.caption.bold())
+                            .tracking(2)
+
+                        Text(question)
+                            .font(.title3.bold())
+
+                        Text("Select the correct answer.")
+                            .foregroundStyle(.secondary)
+
+                        // Answer choices
                         ForEach(answers, id: \.self) { answer in
 
                             Button {
@@ -115,63 +226,78 @@ struct LessonView: View {
                                 .background(
                                     selectedAnswer == answer ?
                                     Color("AccentColor").opacity(0.5) :
-                                    Color.white
+                                    Color("WarmWhite")
                                 )
-                                .cornerRadius(12)
+                                .cornerRadius(10)
                             }
                         }
                     }
 
-                    // Answer Feedback
+                    // Feedback
                     if answerChecked {
+
                         if selectedAnswer == correctAnswer {
+
                             Text("Correct!")
-                                .font(.title3.bold())
-                            Text("Great work! You selected the correct answer.")
-                            if lessonCompleted {
-                                Text("You've already completed this lesson!")
+                                .font(.title2.bold())
+                                .foregroundStyle(.green)
+
+                            if pathAlreadyCompleted {
+
+                                Text("You've already completed this learning path!")
+
                             } else {
+
                                 Button {
-                                    lessonCompleted = true
+
+                                    completedPaths += completedPaths.isEmpty ?
+                                    selectedPath : "," + selectedPath
+
+                                    xp += 10
+
                                 } label: {
-                                    Text("Complete lesson")
+
+                                    Text("Complete lesson (+10 XP)")
                                         .font(.headline)
                                         .foregroundStyle(Color("InkBlack"))
                                         .padding(20)
+                                        .frame(maxWidth: .infinity)
                                         .background(Color("AccentColor"))
                                         .cornerRadius(12)
                                 }
                             }
 
                         } else {
-                            Text("Try again.")
+
+                            Text("Not quite. Try again.")
                                 .font(.headline)
-                            Button {
+
+                            Button("Try again") {
+
                                 selectedAnswer = nil
                                 answerChecked = false
-                            } label: {
-                                Text("Try again")
-                                    .font(.headline)
-                                    .foregroundStyle(Color("InkBlack"))
-                                    .padding(20)
-                                    .background(Color("AccentColor"))
-                                    .cornerRadius(12)
                             }
                         }
+
                     } else {
-                        // Check Answer Button
+
                         Button {
+
                             answerChecked = true
+
                         } label: {
+
                             Text("Check answer")
                                 .font(.headline)
                                 .foregroundStyle(Color("InkBlack"))
                                 .padding(20)
+                                .frame(maxWidth: .infinity)
                                 .background(Color("AccentColor"))
                                 .cornerRadius(12)
                         }
                         .disabled(selectedAnswer == nil)
                     }
+
                 }
                 .padding(24)
             }
@@ -179,11 +305,9 @@ struct LessonView: View {
         .navigationTitle("Lesson")
     }
 }
+
 #Preview {
     NavigationStack {
-        LessonView(
-            selectedPath: "Computer Science",
-            lessonCompleted: .constant(false)
-        )
+        LessonView(selectedPath: "Computer Science")
     }
 }
