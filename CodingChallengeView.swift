@@ -9,7 +9,8 @@
 import SwiftUI
 
 struct CodingChallengeView: View {
-
+    @Environment(\.dismiss) private var dismiss//gives acces to SwiftUI dismiss action
+    
     @State private var selectedAnswer: String? = nil
 
     @State private var answerChecked = false
@@ -42,6 +43,18 @@ struct CodingChallengeView: View {
             ScrollView {
 
                 VStack(alignment: .leading, spacing: 25) {
+
+                    // Back button
+                    Button {
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "chevron.left")
+                            Text("Back to dashboard")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(Color("InkBlack"))
+                    }
 
                     // Heading
                     Text("CODING CHALLENGE")
