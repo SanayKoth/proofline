@@ -6,23 +6,19 @@
 //
 
 
+
+
 import SwiftUI
 
 struct DashboardView: View {
-
-    @State private var selectedPath = "Computer Science"
 
     @AppStorage("prooflineXP") private var xp = 0
 
     @AppStorage("prooflineCompletedPaths") private var completedPaths = ""
 
-    let paths = [
-        "Computer Science",
-        "Backend Engineering",
-        "SQL & Databases"
-    ]
+    @AppStorage("prooflineChallengeCompleted") private var challengeCompleted = false
 
-    // Count how many paths have been completed
+    // Calculate completed learning paths
     var completedCount: Int {
         if completedPaths.isEmpty {
             return 0
@@ -31,9 +27,14 @@ struct DashboardView: View {
         return completedPaths.split(separator: ",").count
     }
 
-    // Calculate overall progress
-    var progress: Double {
-        return Double(completedCount) / Double(paths.count)
+    // Calculate the user's level
+    var level: Int {
+        return (xp / 100) + 1
+    }
+
+    // XP progress towards next level
+    var levelProgress: Double {
+        return Double(xp % 100) / 100
     }
 
     var body: some View {
@@ -47,153 +48,251 @@ struct DashboardView: View {
 
                 VStack(alignment: .leading, spacing: 25) {
 
-                    // Welcome
-                    Text("Welcome.")
-                        .font(.system(size: 27, weight: .bold))
-                        .foregroundStyle(Color("InkBlack"))
-
-                    Text("What would you like to learn today?")
-                        .foregroundStyle(.secondary)
-
-                    // XP display
+                    // Header
                     HStack {
-                        VStack(alignment: .leading) {
-                            Text("YOUR XP")
-                                .font(.caption.bold())
 
-                            Text("\(xp) XP")
-                                .font(.title.bold())
+                        VStack(alignment: .leading, spacing: 4) {
+
+                            Text("PROOFLINE") //faint logo
+                                .font(.caption.bold())
+                                .tracking(3)
+                                .foregroundStyle(.secondary)
+
+                            Text("Your learning space.")
+                                .font(.title2.bold())
+                                .foregroundStyle(Color("InkBlack"))
                         }
 
                         Spacer()
 
-                        Image(systemName: "star.fill")
-                            .font(.largeTitle)
-                            .foregroundStyle(Color("AccentColor"))
+                        Image(systemName: "brain.head.profile") //cool logo
+                            .font(.title2)
+                            .foregroundStyle(Color("InkBlack"))
+                            .frame(width: 48, height: 48)
+                            .background(.white)
+                            .clipShape(Circle())
                     }
-                    .padding(20)
-                    .background(.white)
-                    .cornerRadius(12)
 
-                    // Progress
-                    VStack(alignment: .leading, spacing: 12) {
+                    // Main XP Card
+                    VStack(alignment: .leading, spacing: 20) {
+                        //first half of it
+                        HStack {
 
-                        Text("YOUR PROGRESS")
-                            .font(.caption.bold())
-                            .tracking(2)
+                            VStack(alignment: .leading, spacing: 6) {
 
-                        Text("\(completedCount) of \(paths.count) paths completed")
+                                Text("YOUR JOURNEY")
+                                    .font(.caption.bold())
+                                    .tracking(2)
+                                    .foregroundStyle(.white.opacity(0.7))
 
-                        ProgressView(value: progress)
-                            .tint(Color("AccentColor"))
-                    }
-                    .padding(20)
-                    .background(.white)
-                    .cornerRadius(12)
+                                Text("Keep building.")
+                                    .font(.largeTitle.bold())
+                                    .foregroundStyle(.white)
+                            }
 
-                    // Learning Paths
-                    Text("Choose your learning path")
-                        .font(.system(size: 21, weight: .bold))
-                        .foregroundStyle(Color("InkBlack"))
+                            Spacer()
 
-                    ForEach(paths, id: \.self) { path in
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 35))
+                                .foregroundStyle(Color("AccentColor"))
+                        }
 
-                        Button {
+                        Divider()
+                            .overlay(.white.opacity(0.2))
+                        //second half of it 
+                        HStack(alignment: .center) {
 
-                            selectedPath = path
+                            VStack(alignment: .leading, spacing: 5) {
 
-                        } label: {
+                                Text("TOTAL EXPERIENCE")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.white.opacity(0.7))
+
+                                HStack(alignment: .firstTextBaseline, spacing: 5) {
+
+                                    Text("\(xp)")
+                                        .font(.system(size: 38, weight: .bold))
+
+                                    Text("XP")
+                                        .font(.headline)
+                                }
+                                .foregroundStyle(.white)
+                            }
+
+                            Spacer()
+
+                            VStack(spacing: 5) {
+
+                                Image(systemName: "star.fill")
+                                    .font(.title)
+                                    .foregroundStyle(Color("AccentColor"))
+
+                                Text("LEVEL \(level)")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(.white)
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
 
                             HStack {
 
-                                Text(path)
+                                Text("NEXT LEVEL")
 
                                 Spacer()
 
-                                if selectedPath == path {
-                                    Image(systemName: "checkmark.circle.fill")
-                                } else {
-                                    Image(systemName: "circle")
-                                }
+                                Text("\(xp % 100) / 100 XP")
                             }
-                            .foregroundStyle(Color("InkBlack"))
-                            .padding(18)
-                            .background(
-                                selectedPath == path ?
-                                Color("AccentColor").opacity(0.5) :
-                                Color.white
-                            )
-                            .cornerRadius(12)
-                        }
-                    }
-
-                    // Selected Path Information
-                    VStack(alignment: .leading, spacing: 10) {
-
-                        Text("SELECTED PATH")
                             .font(.caption.bold())
-                            .tracking(2)
+                            .foregroundStyle(.white.opacity(0.7))
 
-                        Text(selectedPath)
-                            .font(.title3.bold())
-
-                        if selectedPath == "Computer Science" {
-
-                            Text("Learn programming fundamentals, algorithms, and data structures.")
-
-                        } else if selectedPath == "Backend Engineering" {
-
-                            Text("Explore servers, APIs, and backend development.")
-
-                        } else {
-
-                            Text("Learn databases, SQL queries, and data management.")
+                            ProgressView(value: levelProgress)
+                                .tint(Color("AccentColor"))
                         }
                     }
-                    .foregroundStyle(Color("InkBlack"))
+                    .padding(24)
+                    .background(Color("InkBlack"))
+                    .cornerRadius(20)
 
-                    // Start Lesson
-                    NavigationLink(destination: LessonView(selectedPath: selectedPath)) {
+                    // Statistics
+                    HStack(spacing: 15) {
+
+                        VStack(alignment: .leading, spacing: 10) {
+
+                            Image(systemName: "book.closed.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color("AccentColor"))
+
+                            Text("\(completedCount)/3")
+                                .font(.title.bold())
+                                .foregroundStyle(Color("InkBlack"))
+
+                            Text("Paths completed")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(18)
+                        .background(.white)
+                        .cornerRadius(15)
+
+                        VStack(alignment: .leading, spacing: 10) {
+
+                            Image(systemName: "terminal.fill")
+                                .font(.title2)
+                                .foregroundStyle(Color("AccentColor"))
+
+                            Text(challengeCompleted ? "1" : "0")
+                                .font(.title.bold())
+                                .foregroundStyle(Color("InkBlack"))
+
+                            Text("Challenges completed")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(18)
+                        .background(.white)
+                        .cornerRadius(15)
+                    }
+
+                    // Learning Section
+                    VStack(alignment: .leading, spacing: 15) {
 
                         HStack {
-                            Text("Start learning")
+
+                            Text("Continue learning")
+                                .font(.title2.bold())
+                                .foregroundStyle(Color("InkBlack"))
+
                             Spacer()
-                            Image(systemName: "arrow.right")
+
+                            Image(systemName: "arrow.up.right")
+                                .foregroundStyle(.secondary)
                         }
-                        .font(.headline)
-                        .foregroundStyle(Color("InkBlack"))
-                        .padding(20)
-                        .background(Color("AccentColor"))
-                        .cornerRadius(12)
-                    }
 
-                    // Coding Challenge
-                    NavigationLink(destination: CodingChallengeView()) {
+                        NavigationLink(destination: LearningPathsView()) {
 
-                        HStack {
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text("Coding challenge")
-                                    .font(.headline)
+                            HStack(spacing: 15) {
 
-                                Text("Test your programming knowledge")
-                                    .font(.subheadline)
+                                Image(systemName: "book.fill")
+                                    .font(.title)
+                                    .foregroundStyle(Color("InkBlack"))
+                                    .frame(width: 55, height: 55)
+                                    .background(Color("AccentColor"))
+                                    .cornerRadius(12)
+
+                                VStack(alignment: .leading, spacing: 5) {
+
+                                    Text("Explore learning paths")
+                                        .font(.headline)
+                                        .foregroundStyle(Color("InkBlack"))
+
+                                    Text("Find something new to learn.")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Spacer()
+
+                                Image(systemName: "chevron.right")
                                     .foregroundStyle(.secondary)
                             }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
+                            .padding(18)
+                            .background(.white)
+                            .cornerRadius(15)
                         }
-                        .foregroundStyle(Color("InkBlack"))
-                        .padding(20)
-                        .background(.white)
-                        .cornerRadius(12)
                     }
+
+                    // Challenge Section
+                    VStack(alignment: .leading, spacing: 15) {
+
+                        Text("Put your skills to work.")
+                            .font(.title2.bold())
+                            .foregroundStyle(Color("InkBlack"))
+
+                        NavigationLink(destination: CodingChallengeView()) {
+
+                            VStack(alignment: .leading, spacing: 15) {
+
+                                HStack {
+
+                                    Image(systemName: "chevron.left.forwardslash.chevron.right")
+                                        .font(.title2)
+                                        .foregroundStyle(Color("AccentColor"))
+
+                                    Spacer()
+
+                                    Image(systemName: "arrow.up.right")
+                                        .foregroundStyle(.white)
+                                }
+
+                                Text("Coding challenges")
+                                    .font(.title3.bold())
+                                    .foregroundStyle(.white)
+
+                                Text("Apply what you've learned through interactive programming exercises.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.white.opacity(0.7))
+
+                                Text(challengeCompleted ? "CHALLENGE COMPLETED" : "START CHALLENGE")
+                                    .font(.caption.bold())
+                                    .tracking(1)
+                                    .foregroundStyle(Color("AccentColor"))
+                            }
+                            .padding(22)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color("InkBlack"))
+                            .cornerRadius(18)
+                        }
+                    }
+
                 }
-                .padding(24)
+                .padding(22)
             }
         }
         .navigationTitle("Home")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

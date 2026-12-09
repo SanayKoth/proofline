@@ -8,8 +8,11 @@
 import SwiftUI
 
 struct LessonView: View {
-
+    @Environment(\.dismiss) private var dismiss
+    
     let selectedPath: String
+    
+    @Binding var lessonCompleted: Bool
 
     @AppStorage("prooflineXP") private var xp = 0
 
@@ -191,6 +194,17 @@ struct LessonView: View {
                     // Quiz
                     VStack(alignment: .leading, spacing: 15) {
 
+                        Button {
+                            dismiss()
+                        } label: {
+                            HStack {
+                                Image(systemName: "chevron.left")
+                                Text("Back to lessons")
+                            }
+                            .foregroundStyle(Color("InkBlack"))
+                            .font(.headline)
+                        }
+                        
                         Text("TEST YOUR KNOWLEDGE")
                             .font(.caption.bold())
                             .tracking(2)
@@ -308,6 +322,9 @@ struct LessonView: View {
 
 #Preview {
     NavigationStack {
-        LessonView(selectedPath: "Computer Science")
+        LessonView(
+            selectedPath: "Computer Science",
+            lessonCompleted: .constant(false)
+        )
     }
 }
